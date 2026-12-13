@@ -1,4 +1,5 @@
 # Step 00: Readiness check notes
+Step 00 done
 
 ## My tool versions
 

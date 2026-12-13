@@ -1,6 +1,6 @@
 # Step 01 notes: Hello World MCP server
 
-**Live `/mcp` URL:** _not deployed yet_
+**Live `/mcp` URL:** https://learn-mcp-step-01.zahida-walayat4.workers.dev/mcp (deployed 2026-12-13, version 61612c39)
 
 ## What I built
 
@@ -42,15 +42,31 @@ npm run typecheck
 - `npm install`: done, 0 vulnerabilities.
 - `npm run typecheck` (`wrangler types && tsc`): passes with no errors.
 - Skills: used `.claude/skills/build-mcp-server` (remote Streamable HTTP, one tool per action). Where it shows the old `McpAgent` class or SDK v1, I followed the step's prompt instead.
+- Local run (`npm run dev`, http://localhost:8787/mcp), checked with raw MCP requests on 2026-12-09:
+  - `tools/list` returned both tools with their descriptions and input schemas.
+  - `greet` with `name: "Zahida"` returned "Hello, Zahida! Welcome to Stockroom."
+  - `get_time` with `timezone: "Asia/Karachi"` returned "The time in Asia/Karachi is Wednesday, 9 December 2026 at 21:51:14 GMT+5."
+  - The server rejects requests that don't follow the 2026-07-28 spec: a missing `Mcp-Method` header or a missing `_meta` (protocol version and client capabilities) gets a clear error. This shows each request carries its own information, with no handshake or session.
+- Tests (`npm test`, Vitest 5.1.2 with `@cloudflare/vitest-plugin` 1.11.1, run inside the Workers runtime) on 2026-12-09: 2 of 2 passed in 13.7 s.
+  - `greet`: 20 concurrent calls with different names, each reply has its own name (stateless proof).
+  - `get_time`: an invalid timezone returns `isError: true`, a recoverable error.
+  - Why the factory matters: if one `McpServer` were created at module level, every request handled by the same Worker copy would share it. Concurrent calls could then mix up their state and a user could get someone else's reply, so the server must be built fresh inside the factory for each request.
 - `git status` shows only the step's source files. `node_modules/`, `.wrangler/` and `.dev.vars` are ignored by the root `.gitignore`.
 
 ## Still to do
 
-- [ ] Run locally (`npm run dev`) and test both tools in the MCP Inspector
-- [ ] Add the Vitest test with 20 concurrent `greet` calls
-- [ ] Deploy and put the live `/mcp` URL at the top of this file
-- [ ] Connect in Claude and ChatGPT, save `claude.png` and `chatgpt.png`
+- [x] Connected the MCP Inspector to my local server myself (2026-12-10): it listed both tools, and `greet` and `get_time` both ran OK. Screenshots: `inspector.png` (get_time, two OK runs) and `inspector-greet.png` (greet, Run #1 OK). After deploying (2026-12-13), `inspector-live.png`: get_time with Asia/Karachi returned "Sunday, 13 December 2026 at 21:51:29". The Inspector tagged the messages "LEGACY" because it talked to the server in the older protocol style; `createMcpHandler` answers older clients statelessly too.
+- [x] Add the Vitest test with 20 concurrent `greet` calls
+- [x] Deployed with `npm run deploy` (needed a workers.dev subdomain first: `zahida-walayat4`). Checked live: `greet` returned "Hello, Zahida! Welcome to Stockroom."
+- [x] Connected in Claude (connector "Zahida-walayat4 MCP", 2026-12-13): Claude called `greet` and replied "Hello, Zahida! Welcome to Stockroom." Screenshot: `claude.png`
+- [x] Connected in ChatGPT (custom MCP server, 2026-12-13): it replied "Hello, Zahida! Welcome to Stockroom!" Screenshot: `chatgpt.png`
 - [ ] Practice questions: `Practice: 1 _, 2 _, 3 _, …`
+
+## Check questions (tool calls)
+
+1. Who decides to call `get_time`? The **model** (in the host, Claude), by reading each tool's name, description and input schema. The server never chooses.
+2. What is inside a `tools/call` request's `params`? The tool's **name** (`greet`) and its **arguments** (`{ "name": "Zahida" }`).
+3. Why does `get_time` return `isError: true` for `Mars/Base` instead of crashing? So the **model can recover**: it reads the clear message and retries with a valid timezone. A crash would be an opaque failure it can't fix.
 
 ## Errors and fixes
 
