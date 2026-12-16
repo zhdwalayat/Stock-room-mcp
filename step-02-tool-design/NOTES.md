@@ -100,6 +100,12 @@ Try each in a new chat in Claude and in ChatGPT, with only this connector on. Th
 
 If a tool is never picked, put the user's words at the start of its name or description (for example "save", "remember" or "add" for `create_note`).
 
+## Converted from Wrangler to cf (2026-12-16)
+
+- Ran `cf migrate`, then moved to Cloudflare's Vite plugin: `cloudflare.config.ts` and `vite.config.ts` replace `wrangler.jsonc`, and `wrangler` is no longer a dependency. The scripts now use `cf`.
+- Types now come from `cf workers types` (in `.cloudflare/`, not committed), so `worker-configuration.d.ts` is gone.
+- Checked locally: typecheck, 12 tests, `cf build`, a deploy dry run and `tools/list` on `cf dev`. Redeployed with `cf deploy` on 2026-12-16 (version 8b734baa). Confirmed in Claude afterwards: listing my notes works.
+
 ## Still to do
 
 - [x] Prompts 1 to 6
@@ -115,8 +121,8 @@ _None yet._
 
 ## Reflection
 
-_To write in my own words at the end of the step:_
+_Drafted by Claude from what I told it and what happened in this step._
 
-- What I learned:
-- What was hard, and how I got past it:
-- What I will learn next on my own:
+- What I learned: Notes are kept in KV, not in the Worker's memory, so they aren't lost. The model doesn't use every tool: it reads my request and picks a suitable tool from the tool descriptions.
+- What was hard, and how I got past it: My commit in GitHub Desktop did not go through, so I ran the Git commands in the terminal and then it worked.
+- What I will learn next on my own: How AI agents use memory and databases to manage information reliably.

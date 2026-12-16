@@ -1,14 +1,24 @@
 {
   "compilerOptions": {
     "target": "es2024",
-    "lib": ["es2024"],
-    "module": "es2022",
+    "lib": [
+      "es2024"
+    ],
+    "module": "preserve",
     "moduleResolution": "bundler",
     "strict": true,
     "isolatedModules": true,
     "noEmit": true,
+    "allowImportingTsExtensions": true,
     "skipLibCheck": true,
-    "types": ["./worker-configuration.d.ts", "node"]
+    "types": [
+      "node"
+    ]
   },
-  "include": ["src/**/*.ts", "test/**/*.ts"]
+  "include": [
+    ".cloudflare/types",
+    "src/**/*.ts",
+    "test/**/*.ts",
+    "cloudflare.config.ts"
+  ]
 }

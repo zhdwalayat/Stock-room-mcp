@@ -46,3 +46,7 @@ ChatGPT and Claude themselves (only your notes and screenshots), and whether Cha
 - Convert to `cf` before committing, or submit on Wrangler and record the gap in `NOTES.md`.
 - Don't commit the empty `package-lock.json` in the repo root.
 - The changes under `step-01-hello-world/` belong to step 1: check them and commit them separately.
+
+## Update (2026-12-16, after this review)
+
+The step was converted to `cf`, so the Wrangler findings above no longer apply. `step-check.md` is from before the conversion.
