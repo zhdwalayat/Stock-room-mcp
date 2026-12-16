@@ -1,9 +1,15 @@
 {
-  // The Worker's name on Cloudflare. Each step deploys as its own Worker.
-  "name": "learn-mcp-step-02",
-  "main": "src/index.ts",
-  // Today's date in UTC. Node.js compatibility is on by default from 2026-08-04,
-  // so no nodejs_compat flag is needed.
-  "compatibility_date": "2026-12-13",
-  "observability": { "enabled": true }
+	// The Worker's name on Cloudflare. Each step deploys as its own Worker.
+	"name": "learn-mcp-step-02",
+	"main": "src/index.ts",
+	// Today's date in UTC. Node.js compatibility is on by default from 2026-08-04,
+	// so no nodejs_compat flag is needed.
+	"compatibility_date": "2026-12-13",
+	"observability": {
+		"enabled": true
+	},
+	// The notes store (Workers KV), shared by every copy of the Worker.
+	// Created with: npx wrangler kv namespace create learn-mcp-step-02-notes
+	// Locally (wrangler dev and the tests) this is a pretend KV on your PC.
+	"kv_namespaces": [{ "binding": "NOTES", "id": "6149f2862a094f8580adeee6c4429c0c" }]
 }
